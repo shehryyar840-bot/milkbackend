@@ -1,0 +1,143 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  vendors           Vendor[]
+  customers         Customer[]
+  milkCollections   MilkCollection[]
+  milkSales         MilkSale[]
+  vendorPayments    VendorPayment[]
+  customerPayments  CustomerPayment[]
+  monthlyBalances   MonthlyBalance[]
+}
+
+model Vendor {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  name          String
+  contactNumber String?
+  address       String?
+  defaultRate   Float
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  milkCollections   MilkCollection[]
+  payments          VendorPayment[]
+}
+
+model Customer {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  name          String
+  contactNumber String?
+  address       String?
+  sellingRate   Float
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user              User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  milkSales         MilkSale[]
+  payments          CustomerPayment[]
+}
+
+model MilkCollection {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  vendorId    Int
+  date        DateTime
+  quantity    Float
+  ratePerKg   Float
+  totalAmount Float
+  notes       String?
+  month       Int
+  year        Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vendor Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+}
+
+model MilkSale {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  customerId  Int
+  date        DateTime
+  quantity    Float
+  ratePerKg   Float
+  totalAmount Float
+  notes       String?
+  month       Int
+  year        Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+}
+
+model VendorPayment {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  vendorId      Int
+  date          DateTime
+  amount        Float
+  paymentMethod String
+  reference     String
+  notes         String?
+  month         Int
+  year          Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vendor Vendor @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+}
+
+model CustomerPayment {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  customerId    Int
+  date          DateTime
+  amount        Float
+  paymentMethod String
+  reference     String
+  notes         String?
+  month         Int
+  year          Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+}
+
+model MonthlyBalance {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  entityType String
+  entityId   Int
+  month      Int
+  year       Int
+  balance    Float
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
